@@ -1,0 +1,134 @@
+'use client'
+import { useMemo, useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { useUserProgress } from '@/hooks/useUserProgress'
+import { useLesson } from '@/hooks/useLesson'
+import { getReviewQuestions } from '@/data/questions'
+import { getCharacter, getRandomDialogue } from '@/data/characters'
+import { getDueReviews } from '@/utils/review'
+import MultipleChoice from '@/components/lesson/MultipleChoice'
+import WordMatch from '@/components/lesson/WordMatch'
+import FillInBlank from '@/components/lesson/FillInBlank'
+import WordOrder from '@/components/lesson/WordOrder'
+import TrueFalse from '@/components/lesson/TrueFalse'
+import ProgressBar from '@/components/ui/ProgressBar'
+import CharacterAvatar from '@/components/characters/CharacterAvatar'
+
+export default function ReviewPage() {
+  const router = useRouter()
+  const { progress, completeLesson } = useUserProgress()
+  const dueReviews = getDueReviews(progress.weakItems)
+  const hana = getCharacter('hana')
+
+  const questions = useMemo(
+    () => getReviewQuestions(dueReviews.map((r) => r.questionId), 8),
+    [dueReviews] // eslint-disable-line
+  )
+
+  const {
+    currentQuestion, currentIndex, answers,
+    showFeedback, lastCorrect, finished,
+    progress: lessonProgress, submitAnswer, advance,
+  } = useLesson(questions)
+
+  const resultsSaved = useRef(false)
+
+  useEffect(() => {
+    if (finished && !resultsSaved.current) {
+      resultsSaved.current = true
+      const result = completeLesson(answers)
+      sessionStorage.setItem('lessonResult', JSON.stringify(result))
+      sessionStorage.setItem('lessonAnswers', JSON.stringify(answers))
+      router.push('/result')
+    }
+  }, [finished, answers, completeLesson, router])
+
+  if (dueReviews.length === 0) {
+    return (
+      <div className="px-4 pt-8 flex flex-col items-center gap-6">
+        <CharacterAvatar characterId="hana" emotion="happy" size={100} animate />
+        <div className="text-center">
+          <h2 className="text-2xl font-black text-gray-800 dark:text-white mb-2">復習完了！</h2>
+          <p className="text-gray-500 text-sm">今日の復習は全て終わりました。また明日！</p>
+        </div>
+        <Link href="/">
+          <button className="px-8 py-4 rounded-2xl font-bold text-white" style={{ background: 'linear-gradient(135deg, #7C3AED, #5B21B6)' }}>
+            ホームに戻る
+          </button>
+        </Link>
+      </div>
+    )
+  }
+
+  if (!currentQuestion) return null
+
+  return (
+    <div className="px-4 pt-4 pb-6 min-h-screen flex flex-col">
+      {/* Top bar */}
+      <div className="flex items-center gap-3 mb-3">
+        <Link href="/" className="text-gray-400 text-xl">✕</Link>
+        <div className="flex-1">
+          <ProgressBar value={lessonProgress} color="#D97706" height={10} />
+        </div>
+        <span className="text-xs text-gray-400">{currentIndex + 1}/{questions.length}</span>
+      </div>
+
+      {/* Hana intro bubble */}
+      <div className="flex items-center gap-3 mb-4 lesson-card p-3">
+        <CharacterAvatar
+          characterId="hana"
+          emotion={showFeedback ? (lastCorrect ? 'happy' : 'sad') : 'default'}
+          size={48}
+        />
+        <p className="text-sm text-gray-700 dark:text-gray-200 font-medium">
+          {showFeedback && !lastCorrect
+            ? currentQuestion.explanation
+            : showFeedback && lastCorrect
+            ? getRandomDialogue(hana, 'correct')
+            : getRandomDialogue(hana, 'encouragement')}
+        </p>
+      </div>
+
+      {/* Category */}
+      <div className="flex gap-2 mb-4">
+        <span className="px-3 py-1 rounded-full bg-hana-light text-hana-dark text-xs font-bold">
+          📖 復習
+        </span>
+        <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-bold">
+          {currentQuestion.category}
+        </span>
+      </div>
+
+      {/* Question */}
+      <div className="lesson-card p-5 flex-1 mb-4">
+        {currentQuestion.questionType === 'multiple_choice' && (
+          <MultipleChoice question={currentQuestion} onAnswer={submitAnswer} showFeedback={showFeedback} isCorrect={lastCorrect} />
+        )}
+        {currentQuestion.questionType === 'word_match' && (
+          <WordMatch question={currentQuestion} onAnswer={submitAnswer} showFeedback={showFeedback} isCorrect={lastCorrect} />
+        )}
+        {currentQuestion.questionType === 'fill_in_blank' && (
+          <FillInBlank question={currentQuestion} onAnswer={submitAnswer} showFeedback={showFeedback} isCorrect={lastCorrect} />
+        )}
+        {currentQuestion.questionType === 'word_order' && (
+          <WordOrder question={currentQuestion} onAnswer={submitAnswer} showFeedback={showFeedback} isCorrect={lastCorrect} />
+        )}
+        {currentQuestion.questionType === 'true_false' && (
+          <TrueFalse question={currentQuestion} onAnswer={submitAnswer} showFeedback={showFeedback} isCorrect={lastCorrect} />
+        )}
+      </div>
+
+      {showFeedback && (
+        <button
+          onClick={advance}
+          className={`w-full py-4 rounded-2xl font-bold text-white text-lg transition-all active:scale-95 ${
+            lastCorrect ? 'bg-green-500' : 'bg-hana-DEFAULT'
+          }`}
+        >
+          {currentIndex + 1 < questions.length ? '次へ →' : '復習完了 🌸'}
+        </button>
+      )}
+    </div>
+  )
+}
