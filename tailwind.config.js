@@ -47,6 +47,18 @@ module.exports = {
           '0%': { width: '0%' },
           '100%': { width: 'var(--xp-width)' },
         },
+        'countdown': {
+          '0%': { width: '100%' },
+          '100%': { width: '0%' },
+        },
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'pulse-once': {
+          '0%,100%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.06)' },
+        },
       },
       animation: {
         'bounce-in': 'bounce-in 0.4s ease-out forwards',
@@ -56,6 +68,9 @@ module.exports = {
         'star-burst': 'star-burst 0.6s ease-out forwards',
         'slide-up': 'slide-up 0.3s ease-out forwards',
         'xp-fill': 'xp-fill 1s ease-out forwards',
+        'countdown': 'countdown 1.5s linear forwards',
+        'fade-in': 'fade-in 0.2s ease-out forwards',
+        'pulse-once': 'pulse-once 0.6s ease-in-out',
       },
     },
   },

@@ -54,8 +54,10 @@ export function useUserProgress() {
       let next = { ...progress }
       const newStreak = updateStreak(next.lastStudyDate, next.streak)
       next.streak = newStreak
+
+      const isNewDay = progress.lastStudyDate !== today
       next.lastStudyDate = today
-      next.totalStudyDays += next.lastStudyDate !== today ? 1 : 0
+      next.totalStudyDays += isNewDay ? 1 : 0
 
       const xpGained = calcXPGain(correct, total, newStreak)
       next.xp += xpGained

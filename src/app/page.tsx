@@ -6,26 +6,56 @@ import CharacterAvatar from '@/components/characters/CharacterAvatar'
 import CharacterBubble from '@/components/characters/CharacterBubble'
 import ProgressBar from '@/components/ui/ProgressBar'
 import { getCharacter, getRandomDialogue } from '@/data/characters'
-import { getLevel, getLevelProgress, getXPForNextLevel, getXPForLevel } from '@/utils/xp'
+import { getLevelProgress, getXPForNextLevel, getXPForLevel } from '@/utils/xp'
 import { getDueReviews } from '@/utils/review'
 import { BADGES } from '@/data/badges'
+import type { UserProgress } from '@/types'
+
+// Returns the locked badge the user is closest to earning
+function getNextBadge(progress: UserProgress) {
+  // Heuristic progress hints for specific badge types
+  const hints: Array<{ id: string; label: string; current: number; target: number }> = [
+    { id: 'streak_3', label: '3日連続', current: progress.streak, target: 3 },
+    { id: 'streak_7', label: '7日連続', current: progress.streak, target: 7 },
+    { id: 'streak_30', label: '30日連続', current: progress.streak, target: 30 },
+    { id: 'xp_100', label: 'XP 100', current: progress.xp, target: 100 },
+    { id: 'xp_500', label: 'XP 500', current: progress.xp, target: 500 },
+    { id: 'xp_1000', label: 'XP 1000', current: progress.xp, target: 1000 },
+    { id: 'lessons_5', label: '5回レッスン', current: progress.completedLessons, target: 5 },
+    { id: 'lessons_10', label: '10回レッスン', current: progress.completedLessons, target: 10 },
+  ]
+
+  const locked = hints.filter(
+    (h) => !progress.badges.includes(h.id) && h.current < h.target
+  )
+  if (locked.length === 0) return null
+
+  // Find the badge we're closest to (highest completion ratio)
+  locked.sort((a, b) => b.current / b.target - a.current / a.target)
+  const closest = locked[0]
+  const badge = BADGES.find((b) => b.id === closest.id)
+  if (!badge) return null
+
+  return { badge, current: closest.current, target: closest.target, label: closest.label }
+}
 
 export default function HomePage() {
   const { progress, loaded } = useUserProgress()
 
   const today = new Date().toISOString().split('T')[0]
   const studiedToday = progress.lastStudyDate === today
+  const streakAtRisk = !studiedToday && progress.streak > 0
   const dueReviews = getDueReviews(progress.weakItems)
   const luna = getCharacter('luna')
   const mochi = getCharacter('mochi')
 
   const greeting = useMemo(() => {
     if (!loaded) return '読み込み中...'
-    if (progress.streak === 0) return getRandomDialogue(luna, 'greeting')
-    if (!studiedToday && progress.streak > 0) return `${progress.streak}日連続中！今日も忘れずに 🌙`
+    if (streakAtRisk) return `⚠️ ${progress.streak}日連続中！今日も続けよう！`
     if (studiedToday) return getRandomDialogue(luna, 'encouragement')
+    if (progress.streak === 0) return getRandomDialogue(luna, 'greeting')
     return getRandomDialogue(luna, 'greeting')
-  }, [loaded, progress.streak, studiedToday, luna])
+  }, [loaded, progress.streak, studiedToday, streakAtRisk, luna])
 
   const mochiMsg = useMemo(() => {
     if (!loaded) return 'もち！'
@@ -38,6 +68,9 @@ export default function HomePage() {
   const levelPct = getLevelProgress(progress.xp)
 
   const recentBadges = BADGES.filter((b) => progress.badges.includes(b.id)).slice(-3)
+  const nextBadgeInfo = loaded ? getNextBadge(progress) : null
+
+  const lunaEmotion = studiedToday ? 'happy' : streakAtRisk ? 'thinking' : progress.streak > 3 ? 'excited' : 'default'
 
   if (!loaded) {
     return (
@@ -48,27 +81,30 @@ export default function HomePage() {
   }
 
   return (
-    <div className="px-4 pt-6 space-y-5">
+    <div className="px-4 pt-6 pb-2 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-black text-gray-900 dark:text-white">
-            LingoStar ⭐
-          </h1>
-          <p className="text-sm text-gray-500">毎日3分で英語を学ぼう</p>
+          <h1 className="text-2xl font-black text-gray-900 dark:text-white">LingoStar ⭐</h1>
+          <p className="text-sm text-gray-400">毎日3分で英語を学ぼう</p>
         </div>
         <Link href="/profile">
-          <div className="w-10 h-10 rounded-full bg-luna-light flex items-center justify-center text-luna-DEFAULT font-bold border-2 border-luna-DEFAULT">
-            {progress.level}
+          <div className="w-11 h-11 rounded-full bg-luna-light flex items-center justify-center text-luna-DEFAULT font-black border-2 border-luna-DEFAULT text-sm shadow-sm active:scale-95 transition-transform">
+            Lv{progress.level}
           </div>
         </Link>
       </div>
 
-      {/* Stats row */}
+      {/* Stats row — streak card glows orange if at risk */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="lesson-card p-3 text-center">
-          <div className="text-2xl font-black text-orange-500">🔥 {progress.streak}</div>
+        <div className={`lesson-card p-3 text-center transition-all ${streakAtRisk ? 'streak-urgent' : ''}`}>
+          <div className="text-2xl font-black text-orange-500">
+            🔥 {progress.streak}
+          </div>
           <div className="text-xs text-gray-500 mt-0.5">連続日数</div>
+          {streakAtRisk && (
+            <div className="text-xs text-orange-500 font-bold mt-0.5 animate-pulse">危機！</div>
+          )}
         </div>
         <div className="lesson-card p-3 text-center">
           <div className="text-2xl font-black text-luna-DEFAULT">✨ {progress.xp}</div>
@@ -80,7 +116,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* XP progress */}
+      {/* Level progress */}
       <div className="lesson-card p-4">
         <div className="flex justify-between text-xs text-gray-500 mb-2">
           <span className="font-bold text-luna-DEFAULT">Lv.{progress.level}</span>
@@ -88,6 +124,24 @@ export default function HomePage() {
           <span className="font-bold text-gray-400">Lv.{progress.level + 1}</span>
         </div>
         <ProgressBar value={levelPct} color="#7C3AED" height={12} />
+
+        {/* Next badge hint */}
+        {nextBadgeInfo && (
+          <div className="mt-3 flex items-center gap-2">
+            <span className="text-base">{nextBadgeInfo.badge.icon}</span>
+            <div className="flex-1">
+              <div className="flex justify-between text-xs text-gray-400 mb-1">
+                <span>{nextBadgeInfo.badge.nameJp}まで</span>
+                <span>{nextBadgeInfo.current}/{nextBadgeInfo.target}</span>
+              </div>
+              <ProgressBar
+                value={(nextBadgeInfo.current / nextBadgeInfo.target) * 100}
+                color="#F59E0B"
+                height={6}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Character greeting */}
@@ -95,7 +149,7 @@ export default function HomePage() {
         <CharacterBubble
           characterId="luna"
           message={greeting}
-          emotion={studiedToday ? 'happy' : progress.streak > 3 ? 'excited' : 'default'}
+          emotion={lunaEmotion}
           size={72}
         />
         {dueReviews.length > 0 && (
@@ -110,11 +164,20 @@ export default function HomePage() {
         )}
       </div>
 
-      {/* CTA Button */}
+      {/* Main CTA */}
       <Link href="/lesson">
-        <button className="w-full py-5 rounded-2xl font-black text-xl text-white shadow-lg shadow-luna-DEFAULT/30 active:scale-95 transition-all"
-          style={{ background: 'linear-gradient(135deg, #7C3AED, #5B21B6)' }}>
-          {studiedToday ? '🎯 もう1レッスン！' : '⚡ 今日のレッスンを始める'}
+        <button
+          className="w-full py-5 rounded-2xl font-black text-xl text-white shadow-lg active:scale-95 transition-all"
+          style={{
+            background: streakAtRisk
+              ? 'linear-gradient(135deg, #F97316, #EA580C)'
+              : 'linear-gradient(135deg, #7C3AED, #5B21B6)',
+            boxShadow: streakAtRisk
+              ? '0 8px 24px rgba(249, 115, 22, 0.35)'
+              : '0 8px 24px rgba(124, 58, 237, 0.3)',
+          }}
+        >
+          {studiedToday ? '🎯 もう1レッスン！' : streakAtRisk ? '🔥 ストリークを守ろう！' : '⚡ 今日のレッスンを始める'}
         </button>
       </Link>
 
@@ -123,38 +186,37 @@ export default function HomePage() {
         <Link href="/review">
           <div className="lesson-card p-4 border-2 border-dashed border-hana-DEFAULT cursor-pointer active:scale-95 transition-transform">
             <div className="flex items-center gap-3">
-              <CharacterAvatar characterId="hana" emotion="thinking" size={52} />
-              <div>
+              <CharacterAvatar characterId="hana" emotion="thinking" size={48} />
+              <div className="flex-1">
                 <p className="font-bold text-hana-DEFAULT text-sm">復習しよう！</p>
                 <p className="text-xs text-gray-500">{dueReviews.length}個の苦手問題が待っています</p>
               </div>
-              <span className="ml-auto text-2xl">→</span>
+              <span className="text-gray-400 text-lg">→</span>
             </div>
           </div>
         </Link>
       )}
 
-      {/* Today's progress */}
+      {/* Today's record */}
       {studiedToday && (() => {
         const todayHistory = progress.lessonHistory.find(h => h.date === today)
         if (!todayHistory) return null
+        const acc = Math.round((todayHistory.correct / todayHistory.total) * 100)
         return (
           <div className="lesson-card p-4">
-            <h3 className="font-bold text-gray-700 dark:text-gray-200 mb-3">今日の記録</h3>
-            <div className="grid grid-cols-3 gap-2 text-center text-sm">
+            <h3 className="font-bold text-gray-600 dark:text-gray-300 mb-3 text-sm">今日の記録</h3>
+            <div className="grid grid-cols-3 gap-2 text-center">
               <div>
                 <p className="text-xl font-black text-green-500">{todayHistory.correct}/{todayHistory.total}</p>
-                <p className="text-xs text-gray-500">正解数</p>
+                <p className="text-xs text-gray-400">正解数</p>
               </div>
               <div>
                 <p className="text-xl font-black text-luna-DEFAULT">+{todayHistory.xpGained}</p>
-                <p className="text-xs text-gray-500">獲得XP</p>
+                <p className="text-xs text-gray-400">獲得XP</p>
               </div>
               <div>
-                <p className="text-xl font-black text-orange-400">
-                  {Math.round((todayHistory.correct / todayHistory.total) * 100)}%
-                </p>
-                <p className="text-xs text-gray-500">正答率</p>
+                <p className="text-xl font-black text-orange-400">{acc}%</p>
+                <p className="text-xs text-gray-400">正答率</p>
               </div>
             </div>
           </div>
@@ -164,11 +226,11 @@ export default function HomePage() {
       {/* Recent badges */}
       {recentBadges.length > 0 && (
         <div className="lesson-card p-4">
-          <h3 className="font-bold text-gray-700 dark:text-gray-200 mb-2 text-sm">最近のバッジ</h3>
+          <h3 className="font-bold text-gray-600 dark:text-gray-300 mb-2 text-sm">最近のバッジ</h3>
           <div className="flex gap-3">
             {recentBadges.map((b) => (
               <div key={b.id} className="flex flex-col items-center gap-1">
-                <div className="w-12 h-12 rounded-full bg-stella-light flex items-center justify-center text-2xl">
+                <div className="w-12 h-12 rounded-full bg-stella-light flex items-center justify-center text-xl border border-stella-DEFAULT/30">
                   {b.icon}
                 </div>
                 <span className="text-xs text-gray-500">{b.nameJp}</span>
@@ -178,14 +240,20 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Rival prompt */}
+      {/* Rival Ryuu card (appears after 2+ lessons) */}
       {progress.completedLessons >= 2 && (
         <div className="lesson-card p-4">
           <div className="flex items-center gap-3">
-            <CharacterAvatar characterId="ryuu" emotion={progress.streak >= 5 ? 'default' : 'sad'} size={52} />
-            <p className="text-sm text-ryuu-DEFAULT font-medium">
-              {progress.streak >= 5
-                ? `${progress.streak}日連続か…認めてやる。`
+            <CharacterAvatar
+              characterId="ryuu"
+              emotion={progress.streak >= 5 ? 'happy' : 'default'}
+              size={48}
+            />
+            <p className="text-sm text-ryuu-DEFAULT font-medium leading-snug flex-1">
+              {progress.streak >= 7
+                ? `${progress.streak}日連続か…本気を見せてやる。`
+                : progress.streak >= 5
+                ? `${progress.streak}日連続。認めてやる。`
                 : 'オレは毎日続けてるぞ。追いついてこい。'}
             </p>
           </div>

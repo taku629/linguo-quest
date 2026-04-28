@@ -6,7 +6,7 @@ import { getCharacter, getRandomDialogue } from '@/data/characters'
 import { QUESTIONS } from '@/data/questions'
 import type { AnswerRecord, CharacterEmotion } from '@/types'
 
-interface LessonResult {
+interface LessonResultData {
   xpGained: number
   newStreak: number
   correct: number
@@ -18,7 +18,7 @@ function ConfettiBlast() {
   const colors = ['#7C3AED', '#F59E0B', '#DB2777', '#059669', '#0891B2', '#EF4444']
   return (
     <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
-      {Array.from({ length: 30 }).map((_, i) => (
+      {Array.from({ length: 36 }).map((_, i) => (
         <div key={i} className="confetti" style={{
           left: `${Math.random() * 100}%`,
           top: `-${Math.random() * 20}px`,
@@ -35,7 +35,7 @@ function ConfettiBlast() {
 }
 
 export default function ResultPage() {
-  const [result, setResult] = useState<LessonResult | null>(null)
+  const [result, setResult] = useState<LessonResultData | null>(null)
   const [answers, setAnswers] = useState<AnswerRecord[]>([])
   const [showXP, setShowXP] = useState(0)
 
@@ -48,6 +48,7 @@ export default function ResultPage() {
     } catch {}
   }, [])
 
+  // Animate XP counter
   useEffect(() => {
     if (!result) return
     let current = 0
@@ -70,11 +71,11 @@ export default function ResultPage() {
   }
 
   const accuracy = result.total > 0 ? result.correct / result.total : 0
+  const accuracyPct = Math.round(accuracy * 100)
   const isPerfect = result.correct === result.total
   const isGood = accuracy >= 0.8
   const isPoor = accuracy < 0.5
 
-  // Choose character reaction
   const getResultChar = (): { id: string; emotion: CharacterEmotion; msg: string } => {
     if (isPerfect) {
       const stella = getCharacter('stella')
@@ -99,36 +100,49 @@ export default function ResultPage() {
     .map((a) => QUESTIONS.find((q) => q.id === a.questionId))
     .filter(Boolean)
 
+  const scoreColor = isPerfect
+    ? 'from-stella-DEFAULT to-orange-400'
+    : isGood
+    ? 'from-luna-DEFAULT to-purple-500'
+    : isPoor
+    ? 'from-red-400 to-rose-500'
+    : 'from-luna-DEFAULT to-violet-600'
+
+  const scoreEmoji = isPerfect ? '🌟' : isGood ? '⭐' : isPoor ? '💪' : '✨'
+  const scoreLabel = isPerfect ? '全問正解！完璧！' : isGood ? 'よくできました！' : isPoor ? '次はもっとできる！' : 'お疲れ様でした！'
+
   return (
-    <div className="px-4 pt-6 pb-8 space-y-5">
+    <div className="px-4 pt-6 pb-10 space-y-4">
       {isPerfect && <ConfettiBlast />}
 
-      {/* Score circle */}
+      {/* Score */}
       <div className="lesson-card p-8 text-center">
-        <div
-          className={`w-28 h-28 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl font-black text-white animate-bounce-in shadow-lg ${
-            isPerfect ? 'bg-gradient-to-br from-stella-DEFAULT to-orange-400' :
-            isGood ? 'bg-gradient-to-br from-luna-DEFAULT to-purple-500' :
-            isPoor ? 'bg-gradient-to-br from-red-400 to-rose-500' :
-            'bg-gradient-to-br from-luna-DEFAULT to-violet-600'
-          }`}
-        >
-          {isPerfect ? '🌟' : isGood ? '⭐' : isPoor ? '💪' : '✨'}
+        <div className={`w-28 h-28 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl font-black text-white animate-bounce-in shadow-lg bg-gradient-to-br ${scoreColor}`}>
+          {scoreEmoji}
         </div>
         <h1 className="text-3xl font-black text-gray-800 dark:text-white mb-1">
           {result.correct} / {result.total}
         </h1>
-        <p className="text-gray-500 text-sm">
-          {isPerfect ? '全問正解！完璧です！' :
-           isGood ? 'よくできました！' :
-           isPoor ? '次は頑張ろう！' : 'お疲れ様でした！'}
-        </p>
+        <p className="text-gray-500 text-sm mb-3">{scoreLabel}</p>
+
+        {/* Accuracy bar */}
+        <div className="flex items-center gap-2">
+          <div className="flex-1 h-3 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-1000 ${
+                isPerfect ? 'bg-stella-DEFAULT' : isGood ? 'bg-luna-DEFAULT' : isPoor ? 'bg-red-400' : 'bg-luna-DEFAULT'
+              }`}
+              style={{ width: `${accuracyPct}%` }}
+            />
+          </div>
+          <span className="text-sm font-black text-gray-600 dark:text-gray-300 w-10 text-right">{accuracyPct}%</span>
+        </div>
       </div>
 
       {/* Character reaction */}
       <div className="lesson-card p-4 flex items-center gap-4">
         <CharacterAvatar characterId={charId} emotion={charEmotion} size={72} animate />
-        <p className="text-sm text-gray-700 dark:text-gray-200 font-medium flex-1">{charMsg}</p>
+        <p className="text-sm text-gray-700 dark:text-gray-200 font-medium flex-1 leading-relaxed">{charMsg}</p>
       </div>
 
       {/* XP & streak */}
@@ -146,55 +160,65 @@ export default function ResultPage() {
       {/* New badges */}
       {result.newBadges?.length > 0 && (
         <div className="lesson-card p-4">
-          <h3 className="font-bold text-sm text-gray-700 dark:text-gray-200 mb-3">🏆 新バッジ獲得！</h3>
+          <h3 className="font-bold text-sm text-gray-700 dark:text-gray-200 mb-3 flex items-center gap-2">
+            <span>🏆</span> 新バッジ獲得！
+          </h3>
           <div className="flex gap-3 flex-wrap">
             {result.newBadges.map((b) => (
               <div key={b.id} className="flex flex-col items-center gap-1 animate-bounce-in">
-                <div className="w-14 h-14 rounded-full bg-stella-light border-2 border-stella-DEFAULT flex items-center justify-center text-2xl">
+                <div className="w-16 h-16 rounded-full bg-stella-light border-2 border-stella-DEFAULT flex items-center justify-center text-3xl shadow-sm">
                   {b.icon}
                 </div>
-                <span className="text-xs text-gray-600 font-medium">{b.nameJp}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300 font-medium text-center">{b.nameJp}</span>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Wrong answers */}
+      {/* Wrong answers review */}
       {wrongAnswers.length > 0 && (
         <div className="lesson-card p-4">
           <div className="flex items-center gap-2 mb-3">
-            <CharacterAvatar characterId="hana" emotion="thinking" size={36} />
+            <CharacterAvatar characterId="hana" emotion="thinking" size={32} />
             <h3 className="font-bold text-sm text-hana-DEFAULT">間違えた問題</h3>
           </div>
           <div className="space-y-2">
             {wrongAnswers.map((q) => q && (
-              <div key={q.id} className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-100">
-                <p className="text-xs text-gray-500">{q.category}</p>
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{q.prompt.substring(0, 60)}…</p>
+              <div key={q.id} className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800">
+                <p className="text-xs text-gray-400 mb-0.5">{q.category}</p>
+                <p className="text-sm text-gray-700 dark:text-gray-200 leading-snug">
+                  {q.prompt.length > 55 ? q.prompt.substring(0, 55) + '…' : q.prompt}
+                </p>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Action buttons */}
-      <div className="flex gap-3">
-        {wrongAnswers.length > 0 && (
-          <Link href="/review" className="flex-1">
-            <button className="w-full py-4 rounded-2xl border-2 border-hana-DEFAULT text-hana-DEFAULT font-bold active:scale-95 transition-all">
-              📖 復習する
-            </button>
-          </Link>
-        )}
-        <Link href="/" className="flex-1">
-          <button
-            className="w-full py-4 rounded-2xl font-bold text-white active:scale-95 transition-all"
-            style={{ background: 'linear-gradient(135deg, #7C3AED, #5B21B6)' }}
-          >
-            🏠 ホームへ
+      {/* CTAs — もう1レッスン as primary */}
+      <div className="space-y-3 pt-1">
+        <Link href="/lesson">
+          <button className="w-full py-5 rounded-2xl font-black text-xl text-white shadow-lg shadow-luna-DEFAULT/30 active:scale-95 transition-all animate-pulse-once"
+            style={{ background: 'linear-gradient(135deg, #7C3AED, #5B21B6)' }}>
+            ⚡ もう1レッスン！
           </button>
         </Link>
+
+        <div className="flex gap-3">
+          {wrongAnswers.length > 0 && (
+            <Link href="/review" className="flex-1">
+              <button className="w-full py-3 rounded-2xl border-2 border-hana-DEFAULT text-hana-DEFAULT font-bold active:scale-95 transition-all text-sm">
+                📖 復習する
+              </button>
+            </Link>
+          )}
+          <Link href="/" className={wrongAnswers.length > 0 ? 'flex-1' : 'w-full block'}>
+            <button className="w-full py-3 rounded-2xl border-2 border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-300 font-bold active:scale-95 transition-all text-sm">
+              🏠 ホームへ
+            </button>
+          </Link>
+        </div>
       </div>
     </div>
   )

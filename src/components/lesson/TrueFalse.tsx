@@ -19,7 +19,7 @@ export default function TrueFalse({ question, onAnswer, showFeedback, isCorrect 
   }
 
   const getBtnStyle = (value: string) => {
-    const base = 'flex-1 py-10 rounded-2xl text-2xl font-bold border-4 transition-all duration-200 active:scale-95 flex flex-col items-center gap-2'
+    const base = 'flex-1 py-8 rounded-2xl border-4 transition-all duration-200 active:scale-95 flex flex-col items-center gap-2'
     if (!showFeedback) {
       if (selected === value) {
         return value === 'True'
@@ -27,8 +27,8 @@ export default function TrueFalse({ question, onAnswer, showFeedback, isCorrect 
           : `${base} bg-rose-100 border-rose-500 text-rose-700`
       }
       return value === 'True'
-        ? `${base} bg-white dark:bg-gray-800 border-emerald-200 hover:bg-emerald-50 text-emerald-600`
-        : `${base} bg-white dark:bg-gray-800 border-rose-200 hover:bg-rose-50 text-rose-600`
+        ? `${base} bg-white dark:bg-gray-800 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-400 text-emerald-600`
+        : `${base} bg-white dark:bg-gray-800 border-rose-200 hover:bg-rose-50 hover:border-rose-400 text-rose-600`
     }
     // Feedback state
     if (value === question.answer) {
@@ -48,18 +48,23 @@ export default function TrueFalse({ question, onAnswer, showFeedback, isCorrect 
         {question.prompt}
       </h2>
       <div className="flex gap-4">
+        {/* True = 正しい */}
         <button onClick={() => handle('True')} disabled={showFeedback} className={getBtnStyle('True')}>
-          <span>⭕</span>
-          <span>True</span>
+          <span className="text-4xl">⭕</span>
+          <span className="text-base font-bold">正しい</span>
+          <span className="text-xs opacity-60">True</span>
           {showFeedback && 'True' === question.answer && (
-            <span className="text-sm">正解！</span>
+            <span className="text-xs font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">正解</span>
           )}
         </button>
+
+        {/* False = 間違い */}
         <button onClick={() => handle('False')} disabled={showFeedback} className={getBtnStyle('False')}>
-          <span>❌</span>
-          <span>False</span>
+          <span className="text-4xl">❌</span>
+          <span className="text-base font-bold">間違い</span>
+          <span className="text-xs opacity-60">False</span>
           {showFeedback && 'False' === question.answer && (
-            <span className="text-sm">正解！</span>
+            <span className="text-xs font-bold bg-rose-600 text-white px-2 py-0.5 rounded-full">正解</span>
           )}
         </button>
       </div>
