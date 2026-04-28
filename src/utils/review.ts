@@ -1,18 +1,16 @@
 import type { WeakItem } from '@/types'
+import { getLocalDateStr, addDays } from '@/utils/date'
 
-// Simple spaced-repetition intervals (days)
 const INTERVALS = [1, 2, 4, 7, 14, 30]
 
 export const getNextReviewDate = (wrongCount: number): string => {
   const intervalIndex = Math.min(wrongCount - 1, INTERVALS.length - 1)
   const days = INTERVALS[Math.max(0, intervalIndex)]
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date.toISOString().split('T')[0]
+  return addDays(getLocalDateStr(), days)
 }
 
 export const isDueForReview = (item: WeakItem): boolean => {
-  const today = new Date().toISOString().split('T')[0]
+  const today = getLocalDateStr()
   return item.nextReview <= today
 }
 
@@ -22,7 +20,7 @@ export const updateWeakItem = (
   isCorrect: boolean
 ): WeakItem[] => {
   const existing = weakItems.find((w) => w.questionId === questionId)
-  const today = new Date().toISOString().split('T')[0]
+  const today = getLocalDateStr()
 
   if (!isCorrect) {
     if (existing) {
@@ -39,16 +37,10 @@ export const updateWeakItem = (
     }
     return [
       ...weakItems,
-      {
-        questionId,
-        wrongCount: 1,
-        lastSeen: today,
-        nextReview: getNextReviewDate(1),
-      },
+      { questionId, wrongCount: 1, lastSeen: today, nextReview: getNextReviewDate(1) },
     ]
   }
 
-  // Correct: reduce wrongCount or remove
   if (existing) {
     if (existing.wrongCount <= 1) {
       return weakItems.filter((w) => w.questionId !== questionId)

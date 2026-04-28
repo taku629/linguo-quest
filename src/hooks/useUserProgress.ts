@@ -3,11 +3,12 @@ import { useState, useEffect, useCallback } from 'react'
 import type { UserProgress, AnswerRecord, LessonResult } from '@/types'
 import { getLevel, calcXPGain } from '@/utils/xp'
 import { updateWeakItem } from '@/utils/review'
+import { getLocalDateStr } from '@/utils/date'
 import { BADGES, checkNewBadges } from '@/data/badges'
 import { CHARACTERS } from '@/data/characters'
 
 const STORAGE_KEY = 'lingostar_progress'
-const FREEZE_COST = 100
+export const FREEZE_COST = 100
 
 const DEFAULT_PROGRESS: UserProgress = {
   xp: 0,
@@ -25,18 +26,22 @@ const DEFAULT_PROGRESS: UserProgress = {
   characterAffinity: {},
   lessonHistory: [],
   streakFreezes: 0,
+  dailyGoal: 1,
 }
 
-function calcStreak(lastStudyDate: string, currentStreak: number, freezes: number): { streak: number; freezeUsed: boolean } {
+function calcStreak(
+  lastStudyDate: string,
+  currentStreak: number,
+  freezes: number
+): { streak: number; freezeUsed: boolean } {
   if (!lastStudyDate) return { streak: 1, freezeUsed: false }
-  const last = new Date(lastStudyDate)
+  const last = new Date(lastStudyDate + 'T00:00:00')
   const now = new Date()
-  const diffDays = Math.floor(
-    (now.setHours(0, 0, 0, 0) - last.setHours(0, 0, 0, 0)) / (1000 * 60 * 60 * 24)
-  )
+  now.setHours(0, 0, 0, 0)
+  last.setHours(0, 0, 0, 0)
+  const diffDays = Math.floor((now.getTime() - last.getTime()) / (1000 * 60 * 60 * 24))
   if (diffDays === 0) return { streak: currentStreak, freezeUsed: false }
   if (diffDays === 1) return { streak: currentStreak + 1, freezeUsed: false }
-  // Missed 1 day — use freeze if available
   if (diffDays === 2 && freezes > 0) return { streak: currentStreak + 1, freezeUsed: true }
   return { streak: 1, freezeUsed: false }
 }
@@ -65,9 +70,11 @@ export function useUserProgress() {
     (records: AnswerRecord[], characterBumps?: Record<string, number>) => {
       const correct = records.filter((r) => r.isCorrect).length
       const total = records.length
-      const today = new Date().toISOString().split('T')[0]
+      const today = getLocalDateStr()
 
       let next = { ...progress }
+      const oldLevel = next.level
+      const oldUnlocked = [...next.unlockedCharacters]
 
       // Streak with freeze support
       const { streak: newStreak, freezeUsed } = calcStreak(
@@ -87,7 +94,7 @@ export function useUserProgress() {
       next.totalAnswered += total
       next.completedLessons += 1
 
-      // Detect mastered items (wrongCount → 0) BEFORE updating
+      // Detect mastered items BEFORE updating weakItems
       const masteredItems: string[] = []
       for (const r of records) {
         if (r.isCorrect) {
@@ -130,6 +137,8 @@ export function useUserProgress() {
         next.unlockedCharacters = [...next.unlockedCharacters, 'stella']
       }
 
+      const newUnlockedChars = next.unlockedCharacters.filter((id) => !oldUnlocked.includes(id))
+
       // Badges
       const newBadges = checkNewBadges(next)
       if (newBadges.length > 0) {
@@ -139,8 +148,14 @@ export function useUserProgress() {
         next.level = getLevel(next.xp)
       }
 
+      const leveledUp = next.level > oldLevel
+      const newLevel = next.level
+
       save(next)
-      return { xpGained, newStreak, correct, total, newBadges, masteredItems, freezeUsed }
+      return {
+        xpGained, newStreak, correct, total, newBadges,
+        masteredItems, freezeUsed, leveledUp, newLevel, newUnlockedChars,
+      }
     },
     [progress, save]
   )
@@ -156,6 +171,11 @@ export function useUserProgress() {
     return true
   }, [progress, save])
 
+  const setDailyGoal = useCallback(
+    (goal: number) => save({ ...progress, dailyGoal: goal }),
+    [progress, save]
+  )
+
   const resetProgress = useCallback(() => {
     save({ ...DEFAULT_PROGRESS })
   }, [save])
@@ -166,6 +186,7 @@ export function useUserProgress() {
     completeLesson,
     setFavoriteCharacter,
     buyStreakFreeze,
+    setDailyGoal,
     resetProgress,
     FREEZE_COST,
   }
