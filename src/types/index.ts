@@ -43,6 +43,7 @@ export interface UserProgress {
   totalStudyDays: number
   characterAffinity: Record<string, number>
   lessonHistory: LessonResult[]
+  streakFreezes: number
 }
 
 export interface LessonResult {

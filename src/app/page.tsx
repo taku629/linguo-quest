@@ -105,6 +105,9 @@ export default function HomePage() {
           {streakAtRisk && (
             <div className="text-xs text-orange-500 font-bold mt-0.5 animate-pulse">危機！</div>
           )}
+          {progress.streakFreezes > 0 && (
+            <div className="text-xs text-blue-500 mt-0.5">❄️×{progress.streakFreezes}</div>
+          )}
         </div>
         <div className="lesson-card p-3 text-center">
           <div className="text-2xl font-black text-luna-DEFAULT">✨ {progress.xp}</div>
@@ -165,21 +168,30 @@ export default function HomePage() {
       </div>
 
       {/* Main CTA */}
-      <Link href="/lesson">
-        <button
-          className="w-full py-5 rounded-2xl font-black text-xl text-white shadow-lg active:scale-95 transition-all"
-          style={{
-            background: streakAtRisk
-              ? 'linear-gradient(135deg, #F97316, #EA580C)'
-              : 'linear-gradient(135deg, #7C3AED, #5B21B6)',
-            boxShadow: streakAtRisk
-              ? '0 8px 24px rgba(249, 115, 22, 0.35)'
-              : '0 8px 24px rgba(124, 58, 237, 0.3)',
-          }}
-        >
-          {studiedToday ? '🎯 もう1レッスン！' : streakAtRisk ? '🔥 ストリークを守ろう！' : '⚡ 今日のレッスンを始める'}
-        </button>
-      </Link>
+      <div className="flex gap-3">
+        <Link href="/lesson" className="flex-1">
+          <button
+            className="w-full py-5 rounded-2xl font-black text-xl text-white shadow-lg active:scale-95 transition-all"
+            style={{
+              background: streakAtRisk
+                ? 'linear-gradient(135deg, #F97316, #EA580C)'
+                : 'linear-gradient(135deg, #7C3AED, #5B21B6)',
+              boxShadow: streakAtRisk
+                ? '0 8px 24px rgba(249, 115, 22, 0.35)'
+                : '0 8px 24px rgba(124, 58, 237, 0.3)',
+            }}
+          >
+            {studiedToday ? '🎯 もう1レッスン！' : streakAtRisk ? '🔥 ストリークを守ろう！' : '⚡ レッスン開始'}
+          </button>
+        </Link>
+        <Link href="/lesson/select">
+          <button
+            className="py-5 px-4 rounded-2xl font-bold text-luna-DEFAULT bg-luna-light border-2 border-luna-DEFAULT/30 active:scale-95 transition-all shadow-sm text-sm whitespace-nowrap"
+          >
+            📚 カテゴリ
+          </button>
+        </Link>
+      </div>
 
       {/* Review card */}
       {dueReviews.length > 0 && (

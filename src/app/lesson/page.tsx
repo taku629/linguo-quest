@@ -62,7 +62,14 @@ function ComboLabel({ count }: { count: number }) {
 export default function LessonPage() {
   const router = useRouter()
   const { progress, completeLesson } = useUserProgress()
-  const questions = useMemo(() => getRandomQuestions(LESSON_SIZE), [])
+
+  // Read category from sessionStorage (set by /lesson/select)
+  const category = useMemo(() => {
+    if (typeof window === 'undefined') return undefined
+    return sessionStorage.getItem('lessonCategory') ?? undefined
+  }, [])
+
+  const questions = useMemo(() => getRandomQuestions(LESSON_SIZE, category), [category])
   const {
     currentQuestion, currentIndex, answers,
     lives, maxLives, consecutiveCorrect,
@@ -72,19 +79,19 @@ export default function LessonPage() {
 
   const resultsSaved = useRef(false)
   const hasAdvancedRef = useRef(false)
+  const charBumpsRef = useRef<Record<string, number>>({})
 
-  // Save and redirect when lesson finishes
   useEffect(() => {
     if (finished && !resultsSaved.current) {
       resultsSaved.current = true
-      const result = completeLesson(answers)
+      const result = completeLesson(answers, charBumpsRef.current)
       sessionStorage.setItem('lessonResult', JSON.stringify(result))
       sessionStorage.setItem('lessonAnswers', JSON.stringify(answers))
       router.push('/result')
     }
   }, [finished, answers, completeLesson, router])
 
-  // Auto-advance after correct answer
+  // Auto-advance on correct
   useEffect(() => {
     hasAdvancedRef.current = false
     if (!showFeedback || !lastCorrect) return
@@ -105,10 +112,8 @@ export default function LessonPage() {
 
   if (!currentQuestion) return null
 
-  // Character selection based on context
   const getReactionChar = (): { id: string; emotion: CharacterEmotion; msg: string } => {
     const favoriteChar = getCharacter(progress.favoriteCharacter ?? 'luna')
-
     if (showFeedback && lastCorrect !== null) {
       if (lastCorrect) {
         if (consecutiveCorrect >= 5) {
@@ -133,6 +138,11 @@ export default function LessonPage() {
 
   const { id: charId, emotion: charEmotion, msg: charMsg } = getReactionChar()
 
+  // Track character appearances for affinity
+  if (showFeedback) {
+    charBumpsRef.current[charId] = (charBumpsRef.current[charId] ?? 0) + 1
+  }
+
   const showConfetti = showFeedback && lastCorrect && consecutiveCorrect >= 3
 
   return (
@@ -146,16 +156,23 @@ export default function LessonPage() {
         <HeartLife lives={lives} maxLives={maxLives} />
       </div>
 
-      {/* Question counter */}
-      <p className="text-xs text-gray-400 mb-3 text-right">
-        {currentIndex + 1} / {questions.length}
-      </p>
+      {/* Counter + category badge */}
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex gap-2">
+          <span className="px-3 py-1 rounded-full bg-luna-light text-luna-dark text-xs font-bold">
+            {currentQuestion.category}
+          </span>
+          {category && (
+            <span className="px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 text-xs">
+              カテゴリ絞り込み中
+            </span>
+          )}
+        </div>
+        <p className="text-xs text-gray-400">{currentIndex + 1}/{questions.length}</p>
+      </div>
 
-      {/* Category + difficulty badges */}
-      <div className="flex gap-2 mb-4">
-        <span className="px-3 py-1 rounded-full bg-luna-light text-luna-dark text-xs font-bold">
-          {currentQuestion.category}
-        </span>
+      {/* Difficulty badge */}
+      <div className="mb-4">
         <span className={`px-3 py-1 rounded-full text-xs font-bold ${
           currentQuestion.difficulty === 'easy' ? 'bg-green-100 text-green-700' :
           currentQuestion.difficulty === 'medium' ? 'bg-yellow-100 text-yellow-700' :
@@ -181,13 +198,11 @@ export default function LessonPage() {
         <>
           {showConfetti && <Confetti />}
 
-          <div
-            className={`rounded-2xl p-4 mb-3 animate-slide-up ${
-              lastCorrect
-                ? 'bg-green-50 dark:bg-green-900/30 border border-green-200'
-                : 'bg-red-50 dark:bg-red-900/30 border border-red-200'
-            }`}
-          >
+          <div className={`rounded-2xl p-4 mb-3 animate-slide-up ${
+            lastCorrect
+              ? 'bg-green-50 dark:bg-green-900/30 border border-green-200'
+              : 'bg-red-50 dark:bg-red-900/30 border border-red-200'
+          }`}>
             <div className="flex items-start gap-3">
               <CharacterAvatar characterId={charId} emotion={charEmotion} size={52} />
               <div className="flex-1 min-w-0">
@@ -196,13 +211,7 @@ export default function LessonPage() {
                   {lastCorrect && <ComboLabel count={consecutiveCorrect} />}
                 </p>
                 <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{charMsg}</p>
-
-                {/* Explanation — always shown, style differs by correctness */}
-                <div className={`p-2 rounded-lg ${
-                  lastCorrect
-                    ? 'bg-white/70 dark:bg-gray-800/50'
-                    : 'bg-white dark:bg-gray-800'
-                }`}>
+                <div className={`p-2 rounded-lg ${lastCorrect ? 'bg-white/70 dark:bg-gray-800/50' : 'bg-white dark:bg-gray-800'}`}>
                   <p className="text-xs text-gray-400 mb-0.5">💡 解説</p>
                   <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
                     {currentQuestion.explanation}
@@ -212,13 +221,10 @@ export default function LessonPage() {
             </div>
           </div>
 
-          {/* Advance button with countdown bar on correct */}
           <button
             onClick={handleManualAdvance}
             className={`w-full py-4 rounded-2xl font-bold text-white text-lg transition-all active:scale-95 relative overflow-hidden ${
-              lastCorrect
-                ? 'bg-green-500 hover:bg-green-600'
-                : 'bg-red-500 hover:bg-red-600'
+              lastCorrect ? 'bg-green-500 hover:bg-green-600' : 'bg-red-500 hover:bg-red-600'
             }`}
           >
             {currentIndex + 1 < questions.length

@@ -33,11 +33,12 @@ export default function ReviewPage() {
 
   const resultsSaved = useRef(false)
   const hasAdvancedRef = useRef(false)
+  const charBumpsRef = useRef<Record<string, number>>({})
 
   useEffect(() => {
     if (finished && !resultsSaved.current) {
       resultsSaved.current = true
-      const result = completeLesson(answers)
+      const result = completeLesson(answers, charBumpsRef.current)
       sessionStorage.setItem('lessonResult', JSON.stringify(result))
       sessionStorage.setItem('lessonAnswers', JSON.stringify(answers))
       router.push('/result')
@@ -69,6 +70,11 @@ export default function ReviewPage() {
     return getRandomDialogue(hana, 'encouragement')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentQuestion?.id])
+
+  // Track hana affinity on each feedback shown
+  if (showFeedback) {
+    charBumpsRef.current['hana'] = (charBumpsRef.current['hana'] ?? 0) + 1
+  }
 
   if (dueReviews.length === 0) {
     return (

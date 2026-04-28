@@ -370,7 +370,255 @@ export const QUESTIONS: Question[] = [
     explanation: '"island" は「アイランド（aɪlənd）」と発音します。"s" は発音しません。アイスランドは "Iceland" という別の単語です。',
     tags: ['pronunciation', 'intermediate', 'spelling'],
   },
+
+  // ── 追加 Multiple Choice ──────────────────────────────
+  {
+    id: 'mc_07',
+    category: '基礎単語',
+    difficulty: 'easy',
+    questionType: 'multiple_choice',
+    prompt: '"beautiful" の意味はどれ？',
+    choices: ['美しい', 'おいしい', '早い', '強い'],
+    answer: '美しい',
+    explanation: '"beautiful" は「美しい」を意味する形容詞です。"She is beautiful." のように使います。名詞形は beauty（美しさ）。',
+    tags: ['adjective', 'basic', 'appearance'],
+  },
+  {
+    id: 'mc_08',
+    category: '語彙',
+    difficulty: 'medium',
+    questionType: 'multiple_choice',
+    prompt: '"necessary" の意味として最も適切なのはどれ？',
+    choices: ['必要な', '不思議な', '親切な', '退屈な'],
+    answer: '必要な',
+    explanation: '"necessary" は「必要な」「不可欠な」を意味する形容詞。"It is necessary to study." で「勉強することが必要だ」。反対語は unnecessary。',
+    tags: ['adjective', 'intermediate', 'utility'],
+  },
+  {
+    id: 'mc_09',
+    category: '文法',
+    difficulty: 'medium',
+    questionType: 'multiple_choice',
+    prompt: '"The girl ___ lives next door is my friend." に入る関係代名詞は？',
+    choices: ['who', 'which', 'what', 'where'],
+    answer: 'who',
+    explanation: '人を先行詞とする関係代名詞は "who" です。"which" は物・動物、"what" は先行詞なし、"where" は場所の関係副詞です。',
+    tags: ['grammar', 'relative-pronoun', 'intermediate'],
+  },
+  {
+    id: 'mc_10',
+    category: '文法',
+    difficulty: 'medium',
+    questionType: 'multiple_choice',
+    prompt: '"___ it was raining, we went for a walk." に入る接続詞は？',
+    choices: ['Although', 'Because', 'So', 'When'],
+    answer: 'Although',
+    explanation: '"although" は「〜にもかかわらず」という逆接の接続詞。雨にもかかわらず散歩した、という意味。"even though" も同じ意味で使えます。',
+    tags: ['grammar', 'conjunction', 'intermediate'],
+  },
+  {
+    id: 'mc_11',
+    category: '文法',
+    difficulty: 'hard',
+    questionType: 'multiple_choice',
+    prompt: '"I ___ him before. We met in Paris." の正しい形は？',
+    choices: ['had met', 'have met', 'met', 'was meeting'],
+    answer: 'had met',
+    explanation: '「会った」(met in Paris) より前に起きた出来事には過去完了形 (had + 過去分詞) を使います。時系列：had met → met。',
+    tags: ['grammar', 'past-perfect', 'advanced'],
+  },
+  {
+    id: 'mc_12',
+    category: '文法',
+    difficulty: 'hard',
+    questionType: 'multiple_choice',
+    prompt: '"I recommend that she ___ the doctor." の正しい形は？',
+    choices: ['see', 'sees', 'saw', 'to see'],
+    answer: 'see',
+    explanation: '"recommend that 主語 + 動詞の原形" は仮定法現在。三人称単数でも -s をつけません。"suggest / insist / demand" も同じ構文です。',
+    tags: ['grammar', 'subjunctive', 'advanced'],
+  },
+
+  // ── 追加 Fill in Blank ────────────────────────────────
+  {
+    id: 'fib_07',
+    category: '文法',
+    difficulty: 'easy',
+    questionType: 'fill_in_blank',
+    prompt: '"She ___ to school yesterday." （彼女は昨日学校に行きました。）',
+    choices: ['went', 'go', 'goes', 'gone'],
+    answer: 'went',
+    explanation: '"go" の過去形は "went" です（不規則変化）。yesterday などの過去を示す語と一緒に過去形を使います。',
+    tags: ['grammar', 'past-tense', 'basic'],
+  },
+  {
+    id: 'fib_08',
+    category: '前置詞',
+    difficulty: 'medium',
+    questionType: 'fill_in_blank',
+    prompt: '"I am afraid ___ making mistakes." （私は間違えることが怖いです。）',
+    choices: ['of', 'from', 'about', 'for'],
+    answer: 'of',
+    explanation: '"be afraid of ～" で「〜が怖い」。of の後は名詞か動名詞（-ing形）が来ます。"be scared of" も同じ意味で使えます。',
+    tags: ['preposition', 'intermediate', 'expression'],
+  },
+  {
+    id: 'fib_09',
+    category: '文法',
+    difficulty: 'hard',
+    questionType: 'fill_in_blank',
+    prompt: '"The more you practice, ___ you get." （練習すればするほど上手くなる。）',
+    choices: ['the better', 'the more better', 'more better', 'better'],
+    answer: 'the better',
+    explanation: '"The + 比較級〜, the + 比較級…" で「〜すればするほど…」の意味。both parts need "the + comparative"。',
+    tags: ['grammar', 'comparative', 'advanced'],
+  },
+  {
+    id: 'fib_10',
+    category: '文法',
+    difficulty: 'medium',
+    questionType: 'fill_in_blank',
+    prompt: '"This is ___ best movie I have ever seen." （これは今まで見た中で最高の映画です。）',
+    choices: ['the', 'a', 'an', 'one'],
+    answer: 'the',
+    explanation: '最上級の前には必ず定冠詞 "the" をつけます。"the best / the most beautiful / the fastest" のように使います。',
+    tags: ['grammar', 'superlative', 'article'],
+  },
+
+  // ── 追加 True / False ────────────────────────────────
+  {
+    id: 'tf_07',
+    category: '文法',
+    difficulty: 'easy',
+    questionType: 'true_false',
+    prompt: '"run" の過去形は "ran" である。',
+    choices: ['True', 'False'],
+    answer: 'True',
+    explanation: '"run" の過去形は "ran"（不規則変化）。"run → ran → run" です。同様に "come → came"、"see → saw" も不規則変化。',
+    tags: ['grammar', 'irregular-verb', 'basic'],
+  },
+  {
+    id: 'tf_08',
+    category: '文法',
+    difficulty: 'medium',
+    questionType: 'true_false',
+    prompt: '"fewer" は不可算名詞（water, moneyなど）に使う。',
+    choices: ['True', 'False'],
+    answer: 'False',
+    explanation: '"fewer" は可算名詞に、"less" は不可算名詞に使います。例：fewer people（より少ない人々）、less water（より少ない水）。',
+    tags: ['grammar', 'quantifier', 'intermediate'],
+  },
+  {
+    id: 'tf_09',
+    category: '語彙',
+    difficulty: 'medium',
+    questionType: 'true_false',
+    prompt: '"affect" は主に動詞、"effect" は主に名詞として使う。',
+    choices: ['True', 'False'],
+    answer: 'True',
+    explanation: '"affect"（動詞）= 影響を与える。"effect"（名詞）= 影響・効果。例："Stress affects health."（ストレスは健康に影響する）/ "the effect of stress"（ストレスの影響）',
+    tags: ['vocabulary', 'commonly-confused', 'intermediate'],
+  },
+  {
+    id: 'tf_10',
+    category: '語彙',
+    difficulty: 'hard',
+    questionType: 'true_false',
+    prompt: '"quite" と "quiet" は同じ発音である。',
+    choices: ['True', 'False'],
+    answer: 'False',
+    explanation: '"quite"（/kwaɪt/）= かなり・まったく。"quiet"（/ˈkwaɪət/）= 静かな。発音が異なります。"It\'s quite quiet here."（ここはかなり静かだ）と両方使えます。',
+    tags: ['pronunciation', 'commonly-confused', 'intermediate'],
+  },
+
+  // ── 追加 Word Order ───────────────────────────────────
+  {
+    id: 'wo_07',
+    category: '文法',
+    difficulty: 'easy',
+    questionType: 'word_order',
+    prompt: '正しい順番に並べ替えよう：「あなたはどこに住んでいますか？」',
+    words: ['do', 'Where', 'live', 'you', '?'],
+    answer: 'Where do you live ?',
+    explanation: 'Wh疑問文：疑問詞 + 助動詞 + 主語 + 動詞の順。Where do you live? はよく使う基本表現。',
+    tags: ['grammar', 'wh-question', 'basic'],
+  },
+  {
+    id: 'wo_08',
+    category: '文法',
+    difficulty: 'medium',
+    questionType: 'word_order',
+    prompt: '正しい順番に並べ替えよう：「なぜ英語を勉強しているの？」',
+    words: ['studying', 'Why', 'English', 'are', 'you', '?'],
+    answer: 'Why are you studying English ?',
+    explanation: 'Wh疑問文（進行形）：Why + are + you + 動詞-ing の順。現在進行形の疑問文は be動詞を主語の前に置きます。',
+    tags: ['grammar', 'wh-question', 'intermediate'],
+  },
+  {
+    id: 'wo_09',
+    category: '文法',
+    difficulty: 'medium',
+    questionType: 'word_order',
+    prompt: '正しい順番に並べ替えよう：「このレポートを提出するのを忘れないで」',
+    words: ["Don't", 'this', 'to', 'forget', 'report', 'submit'],
+    answer: "Don't forget to submit this report",
+    explanation: '"forget to + 動詞原形" で「〜するのを忘れる」。"Don\'t forget to submit" は命令文の否定形（Don\'t + 動詞原形）です。',
+    tags: ['grammar', 'imperative', 'intermediate'],
+  },
+
+  // ── 追加 Word Match ───────────────────────────────────
+  {
+    id: 'wm_07',
+    category: '基礎単語',
+    difficulty: 'easy',
+    questionType: 'word_match',
+    prompt: '職業の英語と日本語を結びつけよう！',
+    pairs: [
+      { left: 'doctor', right: '医者' },
+      { left: 'teacher', right: '先生' },
+      { left: 'lawyer', right: '弁護士' },
+      { left: 'engineer', right: 'エンジニア' },
+    ],
+    answer: 'doctor:医者,teacher:先生,lawyer:弁護士,engineer:エンジニア',
+    explanation: '職業を表す名詞は就活や自己紹介でよく使います。engineer は「技術者」全般を指し、IT・機械・電気など様々な分野があります。',
+    tags: ['noun', 'job', 'basic'],
+  },
+  {
+    id: 'wm_08',
+    category: '語彙',
+    difficulty: 'medium',
+    questionType: 'word_match',
+    prompt: '頻度を表す副詞を結びつけよう！',
+    pairs: [
+      { left: 'always', right: 'いつも' },
+      { left: 'sometimes', right: 'ときどき' },
+      { left: 'never', right: '決して〜ない' },
+      { left: 'often', right: 'よく・しばしば' },
+    ],
+    answer: 'always:いつも,sometimes:ときどき,never:決して〜ない,often:よく・しばしば',
+    explanation: '頻度副詞の順：always(100%)＞usually(80%)＞often(60%)＞sometimes(40%)＞rarely(20%)＞never(0%)。be動詞の後、一般動詞の前に置きます。',
+    tags: ['adverb', 'frequency', 'intermediate'],
+  },
+  {
+    id: 'wm_09',
+    category: '語彙',
+    difficulty: 'hard',
+    questionType: 'word_match',
+    prompt: '性格・態度を表す形容詞を結びつけよう！',
+    pairs: [
+      { left: 'brave', right: '勇敢な' },
+      { left: 'humble', right: '謙虚な' },
+      { left: 'sincere', right: '誠実な' },
+      { left: 'patient', right: '忍耐強い' },
+    ],
+    answer: 'brave:勇敢な,humble:謙虚な,sincere:誠実な,patient:忍耐強い',
+    explanation: '人物描写でよく使われる形容詞。"patient" には「患者」という名詞の意味もあるので注意。"She is a patient person."（彼女は忍耐強い）',
+    tags: ['adjective', 'personality', 'advanced'],
+  },
 ]
+
+export const CATEGORIES = ['基礎単語', '文法', '語彙', '動詞', '形容詞', '熟語', '前置詞'] as const
+export type QuestionCategory = (typeof CATEGORIES)[number]
 
 export const getQuestionsByDifficulty = (difficulty: string) =>
   QUESTIONS.filter((q) => q.difficulty === difficulty)
@@ -378,20 +626,46 @@ export const getQuestionsByDifficulty = (difficulty: string) =>
 export const getQuestionsByType = (type: string) =>
   QUESTIONS.filter((q) => q.questionType === type)
 
-export const getRandomQuestions = (count: number): Question[] => {
-  const shuffled = [...QUESTIONS].sort(() => Math.random() - 0.5)
-  // 各タイプから最低1問を確保
+export const getCategoryQuestionCount = (): Record<string, number> => {
+  const counts: Record<string, number> = {}
+  for (const q of QUESTIONS) {
+    counts[q.category] = (counts[q.category] ?? 0) + 1
+  }
+  return counts
+}
+
+export const getRandomQuestions = (count: number, category?: string): Question[] => {
+  const primary = category
+    ? QUESTIONS.filter((q) => q.category === category)
+    : QUESTIONS
+
+  const shuffled = [...primary].sort(() => Math.random() - 0.5)
   const types = ['multiple_choice', 'word_match', 'fill_in_blank', 'word_order', 'true_false']
   const selected: Question[] = []
+
+  // At least one of each available type
   for (const type of types) {
-    const q = shuffled.find((q) => q.questionType === type && !selected.includes(q))
+    const q = shuffled.find((q) => q.questionType === type && !selected.some((s) => s.id === q.id))
     if (q) selected.push(q)
   }
-  // 残りをランダムに補充
+
+  // Fill from primary pool
   for (const q of shuffled) {
     if (selected.length >= count) break
-    if (!selected.includes(q)) selected.push(q)
+    if (!selected.some((s) => s.id === q.id)) selected.push(q)
   }
+
+  // Supplement from all questions if primary pool is too small
+  if (selected.length < count) {
+    const supplement = [...QUESTIONS]
+      .sort(() => Math.random() - 0.5)
+      .filter((q) => !selected.some((s) => s.id === q.id))
+    for (const q of supplement) {
+      if (selected.length >= count) break
+      selected.push(q)
+    }
+  }
+
   return selected.slice(0, count).sort(() => Math.random() - 0.5)
 }
 

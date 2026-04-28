@@ -12,6 +12,8 @@ interface LessonResultData {
   correct: number
   total: number
   newBadges: { id: string; nameJp: string; icon: string }[]
+  masteredItems: string[]
+  freezeUsed?: boolean
 }
 
 function ConfettiBlast() {
@@ -48,7 +50,6 @@ export default function ResultPage() {
     } catch {}
   }, [])
 
-  // Animate XP counter
   useEffect(() => {
     if (!result) return
     let current = 0
@@ -78,19 +79,15 @@ export default function ResultPage() {
 
   const getResultChar = (): { id: string; emotion: CharacterEmotion; msg: string } => {
     if (isPerfect) {
-      const stella = getCharacter('stella')
-      return { id: 'stella', emotion: 'excited', msg: getRandomDialogue(stella, 'correct') }
+      return { id: 'stella', emotion: 'excited', msg: getRandomDialogue(getCharacter('stella'), 'correct') }
     }
     if (isGood) {
-      const pika = getCharacter('pika')
-      return { id: 'pika', emotion: 'excited', msg: getRandomDialogue(pika, 'correct') }
+      return { id: 'pika', emotion: 'excited', msg: getRandomDialogue(getCharacter('pika'), 'correct') }
     }
     if (isPoor) {
-      const hana = getCharacter('hana')
-      return { id: 'hana', emotion: 'sad', msg: getRandomDialogue(hana, 'encouragement') }
+      return { id: 'hana', emotion: 'sad', msg: getRandomDialogue(getCharacter('hana'), 'encouragement') }
     }
-    const luna = getCharacter('luna')
-    return { id: 'luna', emotion: 'happy', msg: getRandomDialogue(luna, 'encouragement') }
+    return { id: 'luna', emotion: 'happy', msg: getRandomDialogue(getCharacter('luna'), 'encouragement') }
   }
 
   const { id: charId, emotion: charEmotion, msg: charMsg } = getResultChar()
@@ -100,12 +97,14 @@ export default function ResultPage() {
     .map((a) => QUESTIONS.find((q) => q.id === a.questionId))
     .filter(Boolean)
 
+  const masteredQuestions = (result.masteredItems ?? [])
+    .map((id) => QUESTIONS.find((q) => q.id === id))
+    .filter(Boolean)
+
   const scoreColor = isPerfect
     ? 'from-stella-DEFAULT to-orange-400'
-    : isGood
-    ? 'from-luna-DEFAULT to-purple-500'
-    : isPoor
-    ? 'from-red-400 to-rose-500'
+    : isGood ? 'from-luna-DEFAULT to-purple-500'
+    : isPoor ? 'from-red-400 to-rose-500'
     : 'from-luna-DEFAULT to-violet-600'
 
   const scoreEmoji = isPerfect ? '🌟' : isGood ? '⭐' : isPoor ? '💪' : '✨'
@@ -124,8 +123,6 @@ export default function ResultPage() {
           {result.correct} / {result.total}
         </h1>
         <p className="text-gray-500 text-sm mb-3">{scoreLabel}</p>
-
-        {/* Accuracy bar */}
         <div className="flex items-center gap-2">
           <div className="flex-1 h-3 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
             <div
@@ -138,6 +135,16 @@ export default function ResultPage() {
           <span className="text-sm font-black text-gray-600 dark:text-gray-300 w-10 text-right">{accuracyPct}%</span>
         </div>
       </div>
+
+      {/* Freeze used notice */}
+      {result.freezeUsed && (
+        <div className="lesson-card p-3 flex items-center gap-3 border border-blue-200 bg-blue-50 dark:bg-blue-900/20">
+          <span className="text-2xl">❄️</span>
+          <p className="text-sm text-blue-700 dark:text-blue-300 font-medium">
+            ストリークフリーズを1個使用しました。ストリークを守りました！
+          </p>
+        </div>
+      )}
 
       {/* Character reaction */}
       <div className="lesson-card p-4 flex items-center gap-4">
@@ -156,6 +163,26 @@ export default function ResultPage() {
           <p className="text-xs text-gray-500 mt-1">連続日数</p>
         </div>
       </div>
+
+      {/* Mastered items — 弱点克服演出 */}
+      {masteredQuestions.length > 0 && (
+        <div className="lesson-card p-4 border-2 border-green-300 bg-green-50 dark:bg-green-900/20">
+          <h3 className="font-bold text-sm text-green-700 dark:text-green-400 mb-3 flex items-center gap-2">
+            <span className="animate-bounce-in text-xl">🎯</span>
+            弱点克服！{masteredQuestions.length}問マスター！
+          </h3>
+          <div className="space-y-2">
+            {masteredQuestions.map((q) => q && (
+              <div key={q.id} className="flex items-center gap-2 p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
+                <span className="text-green-600 font-bold text-sm">✓</span>
+                <p className="text-xs text-gray-700 dark:text-gray-200 leading-snug flex-1">
+                  {q.prompt.length > 50 ? q.prompt.substring(0, 50) + '…' : q.prompt}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* New badges */}
       {result.newBadges?.length > 0 && (
@@ -196,15 +223,14 @@ export default function ResultPage() {
         </div>
       )}
 
-      {/* CTAs — もう1レッスン as primary */}
+      {/* CTAs */}
       <div className="space-y-3 pt-1">
         <Link href="/lesson">
-          <button className="w-full py-5 rounded-2xl font-black text-xl text-white shadow-lg shadow-luna-DEFAULT/30 active:scale-95 transition-all animate-pulse-once"
-            style={{ background: 'linear-gradient(135deg, #7C3AED, #5B21B6)' }}>
+          <button className="w-full py-5 rounded-2xl font-black text-xl text-white shadow-lg active:scale-95 transition-all"
+            style={{ background: 'linear-gradient(135deg, #7C3AED, #5B21B6)', boxShadow: '0 8px 24px rgba(124,58,237,0.3)' }}>
             ⚡ もう1レッスン！
           </button>
         </Link>
-
         <div className="flex gap-3">
           {wrongAnswers.length > 0 && (
             <Link href="/review" className="flex-1">
