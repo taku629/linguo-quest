@@ -13,7 +13,7 @@ import CharacterAvatar from '@/components/characters/CharacterAvatar'
 import type { CharacterEmotion } from '@/types'
 
 const LESSON_SIZE = 8
-const AUTO_ADVANCE_MS = 1500
+const AUTO_ADVANCE_MS = 1200
 
 function Confetti() {
   const colors = ['#7C3AED', '#F59E0B', '#DB2777', '#059669', '#0891B2']
@@ -42,12 +42,12 @@ function Confetti() {
 
 function ComboLabel({ count }: { count: number }) {
   if (count < 3) return null
+  const milestone = count >= 7 ? 7 : count >= 5 ? 5 : 3
   const labels: Record<number, { text: string; color: string }> = {
     3: { text: '3問連続！', color: '#059669' },
     5: { text: '5問連続！熱い！', color: '#D97706' },
     7: { text: '7問連続！天才！', color: '#7C3AED' },
   }
-  const milestone = count >= 7 ? 7 : count >= 5 ? 5 : 3
   const { text, color } = labels[milestone]
   return (
     <span
@@ -63,7 +63,6 @@ export default function LessonPage() {
   const router = useRouter()
   const { progress, completeLesson } = useUserProgress()
 
-  // Read category from sessionStorage (set by /lesson/select)
   const category = useMemo(() => {
     if (typeof window === 'undefined') return undefined
     return sessionStorage.getItem('lessonCategory') ?? undefined
@@ -80,6 +79,42 @@ export default function LessonPage() {
   const resultsSaved = useRef(false)
   const hasAdvancedRef = useRef(false)
   const charBumpsRef = useRef<Record<string, number>>({})
+  const lastBumpedRef = useRef<string | null>(null)
+
+  // Memoized character reaction — prevents random dialogue from changing on every re-render
+  const charReaction = useMemo((): { id: string; emotion: CharacterEmotion; msg: string } => {
+    const favoriteChar = getCharacter(progress.favoriteCharacter ?? 'luna')
+    if (showFeedback && lastCorrect !== null) {
+      if (lastCorrect) {
+        if (consecutiveCorrect >= 5) {
+          return { id: 'stella', emotion: 'excited', msg: getRandomDialogue(getCharacter('stella'), 'correct') }
+        }
+        if (consecutiveCorrect >= 3) {
+          return { id: 'pika', emotion: 'excited', msg: getRandomDialogue(getCharacter('pika'), 'correct') }
+        }
+        return { id: favoriteChar.id, emotion: 'happy', msg: getRandomDialogue(favoriteChar, 'correct') }
+      } else {
+        return { id: 'hana', emotion: 'sad', msg: getRandomDialogue(getCharacter('hana'), 'incorrect') }
+      }
+    }
+    if (lives === 1) {
+      return { id: favoriteChar.id, emotion: 'thinking', msg: 'ライフが残り1個！慎重に…' }
+    }
+    // Idle: new mochi greeting per question
+    return { id: 'mochi', emotion: 'default', msg: getRandomDialogue(getCharacter('mochi'), 'greeting') }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showFeedback, lastCorrect, consecutiveCorrect, lives, progress.favoriteCharacter, currentQuestion?.id])
+
+  const { id: charId, emotion: charEmotion, msg: charMsg } = charReaction
+
+  // Track character affinity exactly once per question-feedback pair
+  useEffect(() => {
+    if (!showFeedback || !currentQuestion) return
+    const key = `${currentQuestion.id}:${charId}`
+    if (lastBumpedRef.current === key) return
+    lastBumpedRef.current = key
+    charBumpsRef.current[charId] = (charBumpsRef.current[charId] ?? 0) + 1
+  }, [showFeedback, currentQuestion?.id, charId])
 
   useEffect(() => {
     if (finished && !resultsSaved.current) {
@@ -91,7 +126,6 @@ export default function LessonPage() {
     }
   }, [finished, answers, completeLesson, router])
 
-  // Auto-advance on correct
   useEffect(() => {
     hasAdvancedRef.current = false
     if (!showFeedback || !lastCorrect) return
@@ -112,37 +146,6 @@ export default function LessonPage() {
 
   if (!currentQuestion) return null
 
-  const getReactionChar = (): { id: string; emotion: CharacterEmotion; msg: string } => {
-    const favoriteChar = getCharacter(progress.favoriteCharacter ?? 'luna')
-    if (showFeedback && lastCorrect !== null) {
-      if (lastCorrect) {
-        if (consecutiveCorrect >= 5) {
-          const stella = getCharacter('stella')
-          return { id: 'stella', emotion: 'excited', msg: getRandomDialogue(stella, 'correct') }
-        }
-        if (consecutiveCorrect >= 3) {
-          const pika = getCharacter('pika')
-          return { id: 'pika', emotion: 'excited', msg: getRandomDialogue(pika, 'correct') }
-        }
-        return { id: favoriteChar.id, emotion: 'happy', msg: getRandomDialogue(favoriteChar, 'correct') }
-      } else {
-        const hana = getCharacter('hana')
-        return { id: 'hana', emotion: 'sad', msg: getRandomDialogue(hana, 'incorrect') }
-      }
-    }
-    if (lives === 1) {
-      return { id: favoriteChar.id, emotion: 'thinking', msg: 'ライフが残り1個！慎重に…' }
-    }
-    return { id: 'mochi', emotion: 'default', msg: getRandomDialogue(getCharacter('mochi'), 'greeting') }
-  }
-
-  const { id: charId, emotion: charEmotion, msg: charMsg } = getReactionChar()
-
-  // Track character appearances for affinity
-  if (showFeedback) {
-    charBumpsRef.current[charId] = (charBumpsRef.current[charId] ?? 0) + 1
-  }
-
   const showConfetti = showFeedback && lastCorrect && consecutiveCorrect >= 3
 
   return (
@@ -158,17 +161,17 @@ export default function LessonPage() {
 
       {/* Counter + category badge */}
       <div className="flex items-center justify-between mb-3">
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <span className="px-3 py-1 rounded-full bg-luna-light text-luna-dark text-xs font-bold">
             {currentQuestion.category}
           </span>
           {category && (
             <span className="px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 text-xs">
-              カテゴリ絞り込み中
+              絞り込み中
             </span>
           )}
         </div>
-        <p className="text-xs text-gray-400">{currentIndex + 1}/{questions.length}</p>
+        <p className="text-xs text-gray-400 flex-shrink-0">{currentIndex + 1}/{questions.length}</p>
       </div>
 
       {/* Difficulty badge */}

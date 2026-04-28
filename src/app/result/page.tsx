@@ -110,11 +110,13 @@ export default function ResultPage() {
   const scoreEmoji = isPerfect ? '🌟' : isGood ? '⭐' : isPoor ? '💪' : '✨'
   const scoreLabel = isPerfect ? '全問正解！完璧！' : isGood ? 'よくできました！' : isPoor ? '次はもっとできる！' : 'お疲れ様でした！'
 
+  const hasCelebration = masteredQuestions.length > 0 || (result.newBadges?.length ?? 0) > 0
+
   return (
     <div className="px-4 pt-6 pb-10 space-y-4">
       {isPerfect && <ConfettiBlast />}
 
-      {/* Score */}
+      {/* 1. Score */}
       <div className="lesson-card p-8 text-center">
         <div className={`w-28 h-28 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl font-black text-white animate-bounce-in shadow-lg bg-gradient-to-br ${scoreColor}`}>
           {scoreEmoji}
@@ -136,23 +138,7 @@ export default function ResultPage() {
         </div>
       </div>
 
-      {/* Freeze used notice */}
-      {result.freezeUsed && (
-        <div className="lesson-card p-3 flex items-center gap-3 border border-blue-200 bg-blue-50 dark:bg-blue-900/20">
-          <span className="text-2xl">❄️</span>
-          <p className="text-sm text-blue-700 dark:text-blue-300 font-medium">
-            ストリークフリーズを1個使用しました。ストリークを守りました！
-          </p>
-        </div>
-      )}
-
-      {/* Character reaction */}
-      <div className="lesson-card p-4 flex items-center gap-4">
-        <CharacterAvatar characterId={charId} emotion={charEmotion} size={72} animate />
-        <p className="text-sm text-gray-700 dark:text-gray-200 font-medium flex-1 leading-relaxed">{charMsg}</p>
-      </div>
-
-      {/* XP & streak */}
+      {/* 2. XP & streak — freeze integrated into streak card */}
       <div className="grid grid-cols-2 gap-3">
         <div className="lesson-card p-4 text-center">
           <p className="text-3xl font-black text-luna-DEFAULT animate-pop">+{showXP}</p>
@@ -161,49 +147,61 @@ export default function ResultPage() {
         <div className="lesson-card p-4 text-center">
           <p className="text-3xl font-black text-orange-500">🔥 {result.newStreak}</p>
           <p className="text-xs text-gray-500 mt-1">連続日数</p>
+          {result.freezeUsed && (
+            <p className="text-xs text-blue-500 font-medium mt-1.5">❄️ フリーズ使用</p>
+          )}
         </div>
       </div>
 
-      {/* Mastered items — 弱点克服演出 */}
-      {masteredQuestions.length > 0 && (
-        <div className="lesson-card p-4 border-2 border-green-300 bg-green-50 dark:bg-green-900/20">
-          <h3 className="font-bold text-sm text-green-700 dark:text-green-400 mb-3 flex items-center gap-2">
-            <span className="animate-bounce-in text-xl">🎯</span>
-            弱点克服！{masteredQuestions.length}問マスター！
-          </h3>
-          <div className="space-y-2">
-            {masteredQuestions.map((q) => q && (
-              <div key={q.id} className="flex items-center gap-2 p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
-                <span className="text-green-600 font-bold text-sm">✓</span>
-                <p className="text-xs text-gray-700 dark:text-gray-200 leading-snug flex-1">
-                  {q.prompt.length > 50 ? q.prompt.substring(0, 50) + '…' : q.prompt}
-                </p>
+      {/* 3. Celebration: mastered items + new badges */}
+      {hasCelebration && (
+        <div className="space-y-3">
+          {masteredQuestions.length > 0 && (
+            <div className="lesson-card p-4 border-2 border-green-300 bg-green-50 dark:bg-green-900/20">
+              <h3 className="font-bold text-sm text-green-700 dark:text-green-400 mb-3 flex items-center gap-2">
+                <span className="animate-bounce-in text-xl">🎯</span>
+                弱点克服！{masteredQuestions.length}問マスター
+              </h3>
+              <div className="space-y-2">
+                {masteredQuestions.map((q) => q && (
+                  <div key={q.id} className="flex items-center gap-2 p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
+                    <span className="text-green-600 font-bold text-sm">✓</span>
+                    <p className="text-xs text-gray-700 dark:text-gray-200 leading-snug flex-1">
+                      {q.prompt.length > 50 ? q.prompt.substring(0, 50) + '…' : q.prompt}
+                    </p>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          )}
+
+          {result.newBadges?.length > 0 && (
+            <div className="lesson-card p-4">
+              <h3 className="font-bold text-sm text-gray-700 dark:text-gray-200 mb-3 flex items-center gap-2">
+                <span>🏆</span> 新バッジ獲得！
+              </h3>
+              <div className="flex gap-3 flex-wrap">
+                {result.newBadges.map((b) => (
+                  <div key={b.id} className="flex flex-col items-center gap-1 animate-bounce-in">
+                    <div className="w-16 h-16 rounded-full bg-stella-light border-2 border-stella-DEFAULT flex items-center justify-center text-3xl shadow-sm">
+                      {b.icon}
+                    </div>
+                    <span className="text-xs text-gray-600 dark:text-gray-300 font-medium text-center">{b.nameJp}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {/* New badges */}
-      {result.newBadges?.length > 0 && (
-        <div className="lesson-card p-4">
-          <h3 className="font-bold text-sm text-gray-700 dark:text-gray-200 mb-3 flex items-center gap-2">
-            <span>🏆</span> 新バッジ獲得！
-          </h3>
-          <div className="flex gap-3 flex-wrap">
-            {result.newBadges.map((b) => (
-              <div key={b.id} className="flex flex-col items-center gap-1 animate-bounce-in">
-                <div className="w-16 h-16 rounded-full bg-stella-light border-2 border-stella-DEFAULT flex items-center justify-center text-3xl shadow-sm">
-                  {b.icon}
-                </div>
-                <span className="text-xs text-gray-600 dark:text-gray-300 font-medium text-center">{b.nameJp}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* 4. Character reaction */}
+      <div className="lesson-card p-4 flex items-center gap-4">
+        <CharacterAvatar characterId={charId} emotion={charEmotion} size={72} animate />
+        <p className="text-sm text-gray-700 dark:text-gray-200 font-medium flex-1 leading-relaxed">{charMsg}</p>
+      </div>
 
-      {/* Wrong answers review */}
+      {/* 5. Wrong answers */}
       {wrongAnswers.length > 0 && (
         <div className="lesson-card p-4">
           <div className="flex items-center gap-2 mb-3">
@@ -223,7 +221,7 @@ export default function ResultPage() {
         </div>
       )}
 
-      {/* CTAs */}
+      {/* 6. CTAs */}
       <div className="space-y-3 pt-1">
         <Link href="/lesson">
           <button className="w-full py-5 rounded-2xl font-black text-xl text-white shadow-lg active:scale-95 transition-all"

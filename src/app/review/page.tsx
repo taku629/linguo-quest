@@ -34,6 +34,7 @@ export default function ReviewPage() {
   const resultsSaved = useRef(false)
   const hasAdvancedRef = useRef(false)
   const charBumpsRef = useRef<Record<string, number>>({})
+  const lastBumpedRef = useRef<string | null>(null)
 
   useEffect(() => {
     if (finished && !resultsSaved.current) {
@@ -71,10 +72,13 @@ export default function ReviewPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentQuestion?.id])
 
-  // Track hana affinity on each feedback shown
-  if (showFeedback) {
+  // Track hana affinity exactly once per question-feedback pair
+  useEffect(() => {
+    if (!showFeedback || !currentQuestion) return
+    if (lastBumpedRef.current === currentQuestion.id) return
+    lastBumpedRef.current = currentQuestion.id
     charBumpsRef.current['hana'] = (charBumpsRef.current['hana'] ?? 0) + 1
-  }
+  }, [showFeedback, currentQuestion?.id])
 
   if (dueReviews.length === 0) {
     return (

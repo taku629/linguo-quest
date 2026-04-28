@@ -26,7 +26,7 @@ export default function BottomNav() {
             <Link
               key={href}
               href={href}
-              className={`flex-1 flex flex-col items-center py-2 gap-0.5 transition-colors ${
+              className={`relative flex-1 flex flex-col items-center py-2 gap-0.5 transition-colors ${
                 active
                   ? 'text-luna-DEFAULT'
                   : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'
