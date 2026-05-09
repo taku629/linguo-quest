@@ -1,6 +1,7 @@
 import type { Question } from '@/types'
+import { GENERATED_QUESTIONS } from './generated-questions'
 
-export const QUESTIONS: Question[] = [
+const BASE_QUESTIONS: Question[] = [
   // ── Multiple Choice (easy) ─────────────────────────────
   {
     id: 'mc_01',
@@ -806,7 +807,11 @@ const EXTRA_QUESTIONS: Question[] = [
   },
 ]
 
-QUESTIONS.push(...EXTRA_QUESTIONS)
+export const QUESTIONS: Question[] = [
+  ...BASE_QUESTIONS,
+  ...EXTRA_QUESTIONS,
+  ...GENERATED_QUESTIONS,
+]
 
 export const getQuestionsByDifficulty = (difficulty: string) =>
   QUESTIONS.filter((q) => q.difficulty === difficulty)

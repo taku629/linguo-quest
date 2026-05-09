@@ -3,16 +3,28 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import CharacterAvatar from '@/components/characters/CharacterAvatar'
 import { useUserProgress } from '@/hooks/useUserProgress'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function SettingsPage() {
   const router = useRouter()
   const { progress, resetProgress } = useUserProgress()
+  const { user, signInWithGoogle, signInWithGitHub, signOut, syncProgressToCloud, isSupabaseConfigured } = useAuth()
   const [soundOn, setSoundOn] = useState(true)
   const [showResetConfirm, setShowResetConfirm] = useState(false)
+  const [syncing, setSyncing] = useState(false)
+  const [syncDone, setSyncDone] = useState(false)
 
   useEffect(() => {
     setSoundOn(localStorage.getItem('lingostar_sound') !== 'false')
   }, [])
+
+  const handleSync = async () => {
+    setSyncing(true)
+    await syncProgressToCloud(progress)
+    setSyncing(false)
+    setSyncDone(true)
+    setTimeout(() => setSyncDone(false), 2000)
+  }
 
   const toggleSound = () => {
     const next = !soundOn
@@ -32,6 +44,61 @@ export default function SettingsPage() {
       <div className="flex items-center gap-3 mb-2">
         <button onClick={() => router.back()} className="text-gray-400 text-xl">←</button>
         <h1 className="text-xl font-black text-gray-900 dark:text-white">設定</h1>
+      </div>
+
+      {/* Account / Cloud Sync */}
+      <div className="lesson-card p-5">
+        <h2 className="font-bold text-gray-700 dark:text-gray-200 mb-4 text-sm">☁️ アカウント・クラウド同期</h2>
+        {!isSupabaseConfigured ? (
+          <div className="bg-amber-50 rounded-xl p-3">
+            <p className="text-xs text-amber-800 font-bold">Supabase 未設定</p>
+            <p className="text-xs text-amber-700 mt-1">
+              .env.local に NEXT_PUBLIC_SUPABASE_URL と NEXT_PUBLIC_SUPABASE_ANON_KEY を追加すると
+              Googleログインとクラウド同期が有効になります。
+            </p>
+          </div>
+        ) : user ? (
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-luna-light flex items-center justify-center text-luna-DEFAULT font-bold">
+                {user.email?.[0].toUpperCase()}
+              </div>
+              <div>
+                <p className="font-bold text-sm text-gray-800 dark:text-gray-100">{user.email}</p>
+                <p className="text-xs text-green-600">ログイン中</p>
+              </div>
+            </div>
+            <button
+              onClick={handleSync}
+              disabled={syncing}
+              className="w-full py-3 rounded-xl bg-luna-light text-luna-DEFAULT font-bold text-sm active:scale-95 transition-all"
+            >
+              {syncing ? '同期中...' : syncDone ? '✓ 同期完了！' : '☁️ 進捗をクラウドに保存'}
+            </button>
+            <button
+              onClick={signOut}
+              className="w-full py-2 rounded-xl border border-gray-200 text-gray-500 text-sm"
+            >
+              ログアウト
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-xs text-gray-500">ログインするとデバイスをまたいで進捗が同期されます</p>
+            <button
+              onClick={signInWithGoogle}
+              className="w-full py-3 rounded-xl border border-gray-200 font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all"
+            >
+              <span>🔵</span> Google でログイン
+            </button>
+            <button
+              onClick={signInWithGitHub}
+              className="w-full py-3 rounded-xl bg-gray-900 text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all"
+            >
+              <span>🐙</span> GitHub でログイン
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Sound */}
