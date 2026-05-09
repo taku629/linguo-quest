@@ -4,10 +4,10 @@ import { usePathname } from 'next/navigation'
 
 const NAV = [
   { href: '/', icon: '🏠', label: 'ホーム' },
-  { href: '/review', icon: '📖', label: '復習' },
-  { href: '/profile', icon: '👤', label: 'プロフィール' },
-  { href: '/characters', icon: '✨', label: 'キャラ' },
-  { href: '/settings', icon: '⚙️', label: '設定' },
+  { href: '/story', icon: '📖', label: 'ストーリー' },
+  { href: '/battle', icon: '⚡', label: 'バトル' },
+  { href: '/chat', icon: '💬', label: 'AI会話' },
+  { href: '/profile', icon: '👤', label: 'プロフ' },
 ]
 
 export default function BottomNav() {

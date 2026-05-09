@@ -201,6 +201,34 @@ export default function HomePage() {
           </div>
         </div>
       )}
+
+      {/* New features grid */}
+      <div>
+        <h3 className="font-bold text-gray-700 dark:text-gray-200 text-sm mb-3">もっと学ぶ</h3>
+        <div className="grid grid-cols-3 gap-3">
+          <Link href="/story">
+            <div className="lesson-card p-3 text-center active:scale-95 transition-transform cursor-pointer">
+              <div className="text-3xl mb-1">📖</div>
+              <p className="text-xs font-bold text-gray-700 dark:text-gray-200">ストーリー</p>
+              <p className="text-xs text-gray-400 mt-0.5">VN風</p>
+            </div>
+          </Link>
+          <Link href="/battle">
+            <div className="lesson-card p-3 text-center active:scale-95 transition-transform cursor-pointer">
+              <div className="text-3xl mb-1">⚡</div>
+              <p className="text-xs font-bold text-gray-700 dark:text-gray-200">バトル</p>
+              <p className="text-xs text-gray-400 mt-0.5">60秒</p>
+            </div>
+          </Link>
+          <Link href="/chat">
+            <div className="lesson-card p-3 text-center active:scale-95 transition-transform cursor-pointer">
+              <div className="text-3xl mb-1">💬</div>
+              <p className="text-xs font-bold text-gray-700 dark:text-gray-200">AI会話</p>
+              <p className="text-xs text-gray-400 mt-0.5">添削付き</p>
+            </div>
+          </Link>
+        </div>
+      </div>
     </div>
   )
 }
