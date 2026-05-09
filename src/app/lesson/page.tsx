@@ -15,6 +15,7 @@ import ProgressBar from '@/components/ui/ProgressBar'
 import HeartLife from '@/components/ui/HeartLife'
 import CharacterAvatar from '@/components/characters/CharacterAvatar'
 import type { CharacterEmotion } from '@/types'
+import { useSound } from '@/hooks/useSound'
 
 const LESSON_SIZE = 8
 
@@ -55,6 +56,20 @@ export default function LessonPage() {
   } = useLesson(questions)
 
   const resultsSaved = useRef(false)
+  const { play } = useSound()
+  const prevFeedback = useRef<boolean | null>(null)
+
+  useEffect(() => {
+    if (showFeedback && lastCorrect !== null && lastCorrect !== prevFeedback.current) {
+      prevFeedback.current = lastCorrect
+      if (lastCorrect) {
+        if (consecutiveCorrect >= 3) play('streak')
+        else play('correct')
+      } else {
+        play('incorrect')
+      }
+    }
+  }, [showFeedback, lastCorrect, consecutiveCorrect, play])
 
   useEffect(() => {
     if (finished && !resultsSaved.current) {

@@ -143,6 +143,29 @@ export default function ProfilePage() {
         </div>
       )}
 
+      {/* Character affinity */}
+      <div className="lesson-card p-4">
+        <h3 className="font-bold text-sm text-gray-700 dark:text-gray-200 mb-3">キャラクター好感度</h3>
+        <div className="space-y-3">
+          {CHARACTERS.filter(c => progress.unlockedCharacters.includes(c.id)).map(c => {
+            const affinity = progress.characterAffinity[c.id] ?? 0
+            const hearts = affinity >= 80 ? '💜💜💜' : affinity >= 50 ? '💜💜🤍' : affinity >= 20 ? '💜🤍🤍' : '🤍🤍🤍'
+            return (
+              <div key={c.id} className="flex items-center gap-3">
+                <CharacterAvatar characterId={c.id} emotion={affinity >= 50 ? 'happy' : 'default'} size={36} />
+                <div className="flex-1">
+                  <div className="flex justify-between mb-1">
+                    <span className="text-xs font-bold text-gray-600 dark:text-gray-300">{c.nameJp}</span>
+                    <span className="text-xs">{hearts}</span>
+                  </div>
+                  <ProgressBar value={affinity} color={c.color} height={6} />
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
       {/* Character unlock link */}
       <Link href="/characters">
         <div className="lesson-card p-4 flex items-center justify-between active:scale-95 transition-transform cursor-pointer">

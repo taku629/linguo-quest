@@ -7,6 +7,7 @@ const NAV = [
   { href: '/review', icon: '📖', label: '復習' },
   { href: '/profile', icon: '👤', label: 'プロフィール' },
   { href: '/characters', icon: '✨', label: 'キャラ' },
+  { href: '/settings', icon: '⚙️', label: '設定' },
 ]
 
 export default function BottomNav() {

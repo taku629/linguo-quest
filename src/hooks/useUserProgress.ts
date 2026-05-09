@@ -77,6 +77,18 @@ export function useUserProgress() {
       }
       next.lessonHistory = [result, ...next.lessonHistory].slice(0, 30)
 
+      // Update character affinity based on who appeared
+      // The character that reacted during the lesson gains affinity
+      const affinityBonus = correct > total * 0.8 ? 3 : correct > total * 0.5 ? 1 : 0
+      if (affinityBonus > 0) {
+        const affinity = { ...next.characterAffinity }
+        const chars = ['luna', 'mochi', ...(correct === total ? ['pika', 'stella'] : ['hana'])]
+        for (const c of chars) {
+          affinity[c] = Math.min(100, (affinity[c] ?? 0) + affinityBonus)
+        }
+        next.characterAffinity = affinity
+      }
+
       // Check character unlocks
       for (const char of CHARACTERS) {
         if (

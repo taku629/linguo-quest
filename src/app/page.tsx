@@ -1,7 +1,9 @@
 'use client'
-import { useMemo } from 'react'
+import { useMemo, useEffect } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useUserProgress } from '@/hooks/useUserProgress'
+import { useOnboarding } from '@/hooks/useOnboarding'
 import CharacterAvatar from '@/components/characters/CharacterAvatar'
 import CharacterBubble from '@/components/characters/CharacterBubble'
 import ProgressBar from '@/components/ui/ProgressBar'
@@ -11,7 +13,15 @@ import { getDueReviews } from '@/utils/review'
 import { BADGES } from '@/data/badges'
 
 export default function HomePage() {
+  const router = useRouter()
   const { progress, loaded } = useUserProgress()
+  const { onboardingDone, loaded: obLoaded } = useOnboarding()
+
+  useEffect(() => {
+    if (obLoaded && !onboardingDone) {
+      router.push('/onboarding')
+    }
+  }, [obLoaded, onboardingDone, router])
 
   const today = new Date().toISOString().split('T')[0]
   const studiedToday = progress.lastStudyDate === today
