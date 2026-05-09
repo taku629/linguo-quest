@@ -109,10 +109,11 @@ export default function BattlePage() {
     const q = questions[idx]
     const correct = choice === q.answer
 
+    let earnedPoints = 0
     if (correct) {
       const newCombo = combo + 1
-      const points = 10 + (newCombo >= 3 ? 5 : 0)
-      setScore(s => s + points)
+      earnedPoints = 10 + (newCombo >= 3 ? 5 : 0)
+      setScore(s => s + earnedPoints)
       setCombo(newCombo)
       setMaxCombo(m => Math.max(m, newCombo))
       setFlash('correct')
@@ -127,7 +128,12 @@ export default function BattlePage() {
 
     const nextIdx = idx + 1
     if (nextIdx >= questions.length) {
-      endBattle(score + (correct ? 10 + (combo >= 3 ? 5 : 0) : 0))
+      // Use functional update to get latest score, then end
+      setScore(prev => {
+        const finalScore = prev + earnedPoints
+        endBattle(finalScore)
+        return finalScore
+      })
     } else {
       setIdx(nextIdx)
     }

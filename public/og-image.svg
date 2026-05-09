@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F5F3FF"/>
+      <stop offset="100%" style="stop-color:#EDE9FE"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="0" y="0" width="8" height="630" fill="#7C3AED"/>
+  <text x="80" y="200" font-family="sans-serif" font-size="120" font-weight="900" fill="#7C3AED">LingoStar</text>
+  <text x="82" y="200" font-family="sans-serif" font-size="120" font-weight="900" fill="#5B21B6" opacity="0.15">LingoStar</text>
+  <text x="80" y="270" font-family="sans-serif" font-size="48" fill="#6D28D9">⭐ キャラクターと学ぶ英語アプリ</text>
+  <text x="80" y="360" font-family="sans-serif" font-size="36" fill="#8B5CF6">📖 VNストーリー  ⚡ スピードバトル  💬 AI会話練習</text>
+  <text x="80" y="440" font-family="sans-serif" font-size="32" fill="#A78BFA">252問 × 7キャラクター × 毎日3分</text>
+  <text x="1100" y="580" font-family="sans-serif" font-size="80" text-anchor="middle">⭐</text>
+</svg>
