@@ -12,7 +12,7 @@
 ## 次の3手
 1. **Vercelデプロイ** — `vercel login` → `vercel` →（Supabase使うならenv設定）→ `vercel --prod`。ログインだけ takumu の作業。`--temporary` はビルド通るが deploy が "Not authorized" で不可だった
 2. 自分で1レッスン通しでプレイ → `npm run dev` or ローカル `npm run start`（env無しで起動可）
-3. ~~toefl-coachとの統合検討~~ → **結論: 不要**。`~/toefl-coach` は中身が「Shukatsu OS（就活管理CRM）」に作り替え済みでTOEFL要素ゼロ。統合対象なし
+3. ~~toefl-coachとの統合検討~~ → **結論: 不要**。`~/learning/english/toefl-coach` は中身が「Shukatsu OS（就活管理CRM）」に作り替え済みでTOEFL要素ゼロ。統合対象なし
 
 ## 公開・収益化までの距離
 近い。**Vercelログインしてdeployするだけ**。環境変数無しでも動くのでまずURLを得て、Supabaseは後付けできる。
